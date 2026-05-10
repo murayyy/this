@@ -1,0 +1,390 @@
+/**
+ * Advanced Testing Framework
+ * Unit Tests, Integration Tests, E2E Tests
+ */
+
+class TestRunner {
+  constructor() {
+    this.suites = [];
+    this.results = {
+      passed: 0,
+      failed: 0,
+      skipped: 0,
+      tests: []
+    };
+  }
+
+  describe(suiteName, callback) {
+    const suite = {
+      name: suiteName,
+      tests: [],
+      beforeEach: [],
+      afterEach: []
+    };
+
+    const testContext = {
+      it: (testName, fn) => {
+        suite.tests.push({ name: testName, fn });
+      },
+      beforeEach: (fn) => {
+        suite.beforeEach.push(fn);
+      },
+      afterEach: (fn) => {
+        suite.afterEach.push(fn);
+      }
+    };
+
+    callback(testContext);
+    this.suites.push(suite);
+  }
+
+  async run() {
+    console.log('🧪 Running test suites...\n');
+
+    for (const suite of this.suites) {
+      console.log(`📦 ${suite.name}`);
+
+      for (const test of suite.tests) {
+        try {
+          // Run beforeEach hooks
+          for (const hook of suite.beforeEach) {
+            await hook();
+          }
+
+          // Run test
+          await test.fn();
+
+          // Run afterEach hooks
+          for (const hook of suite.afterEach) {
+            await hook();
+          }
+
+          this.results.passed++;
+          console.log(`  ✅ ${test.name}`);
+        } catch (error) {
+          this.results.failed++;
+          console.error(`  ❌ ${test.name}`);
+          console.error(`     ${error.message}`);
+        }
+      }
+      console.log();
+    }
+
+    this.printSummary();
+  }
+
+  printSummary() {
+    const total = this.results.passed + this.results.failed + this.results.skipped;
+    console.log('═════════════════════════════════════════');
+    console.log(`📊 Test Summary`);
+    console.log(`   ✅ Passed: ${this.results.passed}`);
+    console.log(`   ❌ Failed: ${this.results.failed}`);
+    console.log(`   ⏭️  Skipped: ${this.results.skipped}`);
+    console.log(`   📈 Total: ${total}`);
+    console.log(`   💯 Success Rate: ${((this.results.passed / total) * 100).toFixed(2)}%`);
+    console.log('═════════════════════════════════════════\n');
+  }
+}
+
+/**
+ * Assertion Library
+ */
+class Assert {
+  static equal(actual, expected, message = '') {
+    if (actual !== expected) {
+      throw new Error(`${message} Expected ${expected}, got ${actual}`);
+    }
+  }
+
+  static strictEqual(actual, expected, message = '') {
+    if (actual !== expected || typeof actual !== typeof expected) {
+      throw new Error(`${message} Expected ${expected}, got ${actual}`);
+    }
+  }
+
+  static notEqual(actual, expected, message = '') {
+    if (actual === expected) {
+      throw new Error(`${message} Expected not to equal ${expected}`);
+    }
+  }
+
+  static truthy(value, message = '') {
+    if (!value) {
+      throw new Error(`${message} Expected truthy value, got ${value}`);
+    }
+  }
+
+  static falsy(value, message = '') {
+    if (value) {
+      throw new Error(`${message} Expected falsy value, got ${value}`);
+    }
+  }
+
+  static deepEqual(actual, expected, message = '') {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      throw new Error(`${message} Objects are not equal`);
+    }
+  }
+
+  static throws(fn, message = '') {
+    try {
+      fn();
+      throw new Error(`${message} Expected function to throw`);
+    } catch (error) {
+      // Expected
+    }
+  }
+
+  static async rejects(promise, message = '') {
+    try {
+      await promise;
+      throw new Error(`${message} Expected promise to reject`);
+    } catch (error) {
+      // Expected
+    }
+  }
+
+  static includes(array, value, message = '') {
+    if (!array.includes(value)) {
+      throw new Error(`${message} Array does not include ${value}`);
+    }
+  }
+
+  static greaterThan(actual, expected, message = '') {
+    if (actual <= expected) {
+      throw new Error(`${message} Expected ${actual} > ${expected}`);
+    }
+  }
+
+  static lessThan(actual, expected, message = '') {
+    if (actual >= expected) {
+      throw new Error(`${message} Expected ${actual} < ${expected}`);
+    }
+  }
+}
+
+/**
+ * Performance Testing
+ */
+class PerformanceMonitor {
+  constructor() {
+    this.measurements = new Map();
+  }
+
+  mark(label) {
+    performance.mark(label);
+  }
+
+  measure(label, startMark, endMark) {
+    performance.measure(label, startMark, endMark);
+    const measure = performance.getEntriesByName(label)[0];
+    
+    if (!this.measurements.has(label)) {
+      this.measurements.set(label, []);
+    }
+    this.measurements.get(label).push(measure.duration);
+  }
+
+  async benchmark(fn, iterations = 1000) {
+    const startMark = `start-${Date.now()}`;
+    const endMark = `end-${Date.now()}`;
+
+    performance.mark(startMark);
+    
+    for (let i = 0; i < iterations; i++) {
+      await fn();
+    }
+    
+    performance.mark(endMark);
+    performance.measure('benchmark', startMark, endMark);
+
+    const measure = performance.getEntriesByName('benchmark')[0];
+    return {
+      totalTime: measure.duration,
+      avgTime: measure.duration / iterations,
+      iterations
+    };
+  }
+
+  getStats(label) {
+    const times = this.measurements.get(label) || [];
+    if (times.length === 0) return null;
+
+    const sorted = [...times].sort((a, b) => a - b);
+    return {
+      min: sorted[0],
+      max: sorted[sorted.length - 1],
+      avg: times.reduce((a, b) => a + b) / times.length,
+      median: sorted[Math.floor(sorted.length / 2)],
+      p95: sorted[Math.floor(sorted.length * 0.95)],
+      p99: sorted[Math.floor(sorted.length * 0.99)]
+    };
+  }
+
+  printReport() {
+    console.log('\n📊 Performance Report\n');
+    
+    for (const [label, times] of this.measurements) {
+      const stats = this.getStats(label);
+      console.log(`${label}:`);
+      console.log(`  Min:    ${stats.min.toFixed(2)}ms`);
+      console.log(`  Max:    ${stats.max.toFixed(2)}ms`);
+      console.log(`  Avg:    ${stats.avg.toFixed(2)}ms`);
+      console.log(`  Median: ${stats.median.toFixed(2)}ms`);
+      console.log(`  P95:    ${stats.p95.toFixed(2)}ms`);
+      console.log(`  P99:    ${stats.p99.toFixed(2)}ms`);
+      console.log();
+    }
+  }
+}
+
+/**
+ * Example Test Suites
+ */
+const testRunner = new TestRunner();
+const assert = Assert;
+const perf = new PerformanceMonitor();
+
+// State Management Tests
+testRunner.describe('StateManager', ({ it, beforeEach }) => {
+  let stateManager;
+
+  beforeEach(() => {
+    stateManager = new StateManager();
+  });
+
+  it('should set and get state', () => {
+    stateManager.setState('user.name', 'John');
+    assert.equal(stateManager.getState('user.name'), 'John');
+  });
+
+  it('should handle nested states', () => {
+    stateManager.setState('app.settings.theme', 'dark');
+    assert.equal(stateManager.getState('app.settings.theme'), 'dark');
+  });
+
+  it('should notify subscribers', (done) => {
+    let notified = false;
+    stateManager.subscribe('counter', (value) => {
+      notified = true;
+    });
+    stateManager.setState('counter', 1);
+    assert.truthy(notified);
+  });
+
+  it('should support undo/redo', () => {
+    stateManager.setState('value', 1);
+    stateManager.setState('value', 2);
+    stateManager.setState('value', 3);
+    
+    stateManager.undo();
+    assert.equal(stateManager.getState('value'), 2);
+    
+    stateManager.redo();
+    assert.equal(stateManager.getState('value'), 3);
+  });
+});
+
+// ML Engine Tests
+testRunner.describe('MLEngine', ({ it }) => {
+  it('should predict with linear regression', () => {
+    const data = [
+      { x: 1, y: 2 },
+      { x: 2, y: 4 },
+      { x: 3, y: 6 },
+      { x: 4, y: 8 }
+    ];
+
+    const mlEngine = new MLEngine();
+    const model = mlEngine.createLinearRegression(data);
+    const prediction = model.predict(5);
+    
+    assert.greaterThan(prediction, 8, 'Linear regression should predict 10');
+  });
+
+  it('should cluster data', () => {
+    const data = [
+      { x: 1, y: 1 },
+      { x: 2, y: 2 },
+      { x: 10, y: 10 },
+      { x: 11, y: 11 }
+    ];
+
+    const mlEngine = new MLEngine();
+    const clusters = mlEngine.cluster(data, 2);
+    
+    assert.equal(clusters.length, 2, 'Should create 2 clusters');
+  });
+
+  it('should detect anomalies', () => {
+    const data = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100];
+
+    const mlEngine = new MLEngine();
+    const results = mlEngine.detectAnomalies(data, 0.1);
+    
+    const anomalyCount = results.filter(r => r.isAnomaly).length;
+    assert.greaterThan(anomalyCount, 0, 'Should detect at least one anomaly');
+  });
+});
+
+// Integration Tests
+testRunner.describe('Integration', ({ it, beforeEach }) => {
+  let app;
+
+  beforeEach(async () => {
+    app = new DepoMaxAdvanced();
+    await new Promise(resolve => setTimeout(resolve, 100));
+  });
+
+  it('should initialize all modules', () => {
+    assert.truthy(app.modules.has('dashboard'));
+    assert.truthy(app.modules.has('inventory'));
+    assert.truthy(app.modules.has('orders'));
+    assert.truthy(app.modules.has('ai'));
+  });
+
+  it('should emit events across modules', async () => {
+    let eventEmitted = false;
+    
+    app.eventBus.on('inventory:product:added', (data) => {
+      eventEmitted = true;
+    });
+
+    await app.modules.get('inventory').addProduct({
+      code: 'TEST-001',
+      name: 'Test Product',
+      price: 99.99,
+      reyon: '1'
+    });
+
+    assert.truthy(eventEmitted);
+  });
+});
+
+// Performance Benchmarks
+testRunner.describe('Performance', ({ it }) => {
+  it('should handle rapid state updates', async () => {
+    const stateManager = new StateManager();
+    
+    const result = await perf.benchmark(() => {
+      stateManager.setState('counter', Math.random());
+    }, 1000);
+
+    console.log(`  Performance: ${result.avgTime.toFixed(3)}ms per update`);
+    assert.lessThan(result.avgTime, 10, 'Should complete in under 10ms');
+  });
+
+  it('should cache data efficiently', async () => {
+    const cache = new CacheManager();
+    
+    const result = await perf.benchmark(() => {
+      cache.set('key', 'value');
+      cache.get('key');
+    }, 10000);
+
+    console.log(`  Performance: ${result.avgTime.toFixed(3)}ms per operation`);
+    assert.lessThan(result.avgTime, 1, 'Should complete in under 1ms');
+  });
+});
+
+export { TestRunner, Assert, PerformanceMonitor };

@@ -1,0 +1,101 @@
+{
+  "name": "depomax-advanced",
+  "version": "2.0.0-advanced",
+  "description": "Enterprise-Grade Warehouse Management System with AI/ML Integration",
+  "author": "Advanced Depo Systems",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/js/core.js",
+  "scripts": {
+    "dev": "http-server public -p 8000 -g",
+    "build": "npm run lint && npm run test && npm run bundle",
+    "test": "node tests/test-suite.js",
+    "test:watch": "nodemon --exec 'npm run test'",
+    "lint": "eslint src/",
+    "bundle": "esbuild src/js/core.js --bundle --minify --outfile=dist/depomax.min.js",
+    "start": "http-server public -p 8000",
+    "perf": "node tests/performance.js"
+  },
+  "keywords": [
+    "warehouse",
+    "management",
+    "depo",
+    "inventory",
+    "ai",
+    "machine-learning",
+    "optimization"
+  ],
+  "features": {
+    "core": [
+      "Advanced State Management with Time-Travel",
+      "Event-Driven Architecture",
+      "Modular System",
+      "IndexedDB Persistence"
+    ],
+    "ui": [
+      "Virtual DOM Implementation",
+      "Reactive Components",
+      "Component Library",
+      "Advanced Data Tables"
+    ],
+    "ml": [
+      "Linear Regression",
+      "K-Means Clustering",
+      "Anomaly Detection (Isolation Forest)",
+      "Time Series Forecasting (ARIMA)",
+      "Decision Tree Classification",
+      "Neural Network (Basic)"
+    ],
+    "advanced": [
+      "Cache Management with Dependencies",
+      "Error Boundary & Logging",
+      "Performance Monitoring",
+      "Request Batching",
+      "Comprehensive Testing"
+    ]
+  },
+  "architecture": {
+    "layers": [
+      "UI Layer (Virtual DOM)",
+      "Application Layer (Modules)",
+      "Core Framework",
+      "Infrastructure Layer"
+    ],
+    "modules": [
+      "Dashboard",
+      "Inventory",
+      "Orders",
+      "Analytics",
+      "AI Engine",
+      "Reporting",
+      "Sync",
+      "Notifications"
+    ],
+    "patterns": [
+      "Module Pattern",
+      "Observer Pattern",
+      "Factory Pattern",
+      "Singleton Pattern",
+      "Strategy Pattern",
+      "Chain of Responsibility"
+    ]
+  },
+  "devDependencies": {
+    "esbuild": "^0.19.0",
+    "eslint": "^8.50.0",
+    "http-server": "^14.1.1",
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "browser": {
+    "fs": false,
+    "path": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/depomax-advanced"
+  }
+}
