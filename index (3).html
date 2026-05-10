@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depomax Pro - Depo Yönetim Sistemi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i>
+                <span>Depomax Pro</span>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="#dashboard" onclick="switchTab('dashboard')" class="nav-link active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="#orders" onclick="switchTab('orders')" class="nav-link"><i class="fas fa-list"></i> Siparişler</a></li>
+                <li><a href="#products" onclick="switchTab('products')" class="nav-link"><i class="fas fa-cube"></i> Ürünler</a></li>
+                <li><a href="#reports" onclick="switchTab('reports')" class="nav-link"><i class="fas fa-chart-bar"></i> Raporlar</a></li>
+                <li><a href="#settings" onclick="switchTab('settings')" class="nav-link"><i class="fas fa-cog"></i> Ayarlar</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">T</div>
+                    <div class="user-details">
+                        <p class="user-name">Tuğlubey</p>
+                        <p class="user-role">Depo Müdürü</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="toggle-sidebar" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Ara...">
+                    </div>
+                    <button class="btn-icon" onclick="toggleNotifications()"><i class="fas fa-bell"></i><span class="notification-badge" id="notifBadge">0</span></button>
+                    <button class="btn-icon" onclick="toggleHelp()"><i class="fas fa-question-circle"></i></button>
+                </div>
+            </header>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Dashboard Tab -->
+                <section id="dashboard" class="tab-section active">
+                    <div class="dashboard-grid">
+                        <div class="stat-card animate__animated animate__fadeIn">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p class="stat-label">Toplam Ürün</p>
+                                <p class="stat-value" id="totalProductsStat">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card animate__animated animate__fadeIn" style="animation-delay: 0.1s;">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p class="stat-label">Aktif Siparişler</p>
+                                <p class="stat-value" id="activeOrdersStat">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card animate__animated animate__fadeIn" style="animation-delay: 0.2s;">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p class="stat-label">Tamamlanan</p>
+                                <p class="stat-value" id="completedStat">0%</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card animate__animated animate__fadeIn" style="animation-delay: 0.3s;">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p class="stat-label">Eksik Ürünler</p>
+                                <p class="stat-value" id="missingStat">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-lower">
+                        <div class="chart-card">
+                            <h3>Günlük İşlemler</h3>
+                            <canvas id="dailyChart" height="80"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Reyon Performansı</h3>
+                            <div id="reyonStats"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Orders Tab -->
+                <section id="orders" class="tab-section">
+                    <div class="orders-header">
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="openOrderModal()"><i class="fas fa-plus"></i> Yeni Sipariş</button>
+                            <button class="btn btn-secondary" onclick="importExcel()"><i class="fas fa-file-import"></i> Excel İçe Aktar</button>
+                            <button class="btn btn-secondary" onclick="exportData()"><i class="fas fa-file-export"></i> Dışa Aktar</button>
+                        </div>
+                        <div class="filter-group">
+                            <input type="text" id="orderSearch" placeholder="Sipariş ara..." class="filter-input">
+                            <select id="orderStatus" class="filter-input">
+                                <option value="">Tüm Durumlar</option>
+                                <option value="pending">Beklemede</option>
+                                <option value="in_progress">Devam Ediyor</option>
+                                <option value="completed">Tamamlandı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="orders-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sipariş ID</th>
+                                    <th>Ürün Sayısı</th>
+                                    <th>Durum</th>
+                                    <th>İlerleme</th>
+                                    <th>Tarih</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <tr><td colspan="6" class="empty">Sipariş bulunamadı</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Products Tab -->
+                <section id="products" class="tab-section">
+                    <div class="products-header">
+                        <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Ürün Ekle</button>
+                        <div class="filter-group">
+                            <input type="text" id="productSearch" placeholder="Ürün ara..." class="filter-input">
+                            <select id="reyonFilter" class="filter-input">
+                                <option value="">Tüm Reyonlar</option>
+                                <option value="1">Reyon 1</option>
+                                <option value="2">Reyon 2</option>
+                                <option value="3">Reyon 3</option>
+                                <option value="4">Reyon 4</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="products-grid" id="productsGrid">
+                        <div class="empty">Ürün bulunamadı</div>
+                    </div>
+                </section>
+
+                <!-- Reports Tab -->
+                <section id="reports" class="tab-section">
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <h3>Günlük Özet</h3>
+                            <div class="report-content">
+                                <div class="report-item">
+                                    <span>Toplam İşlem</span>
+                                    <span class="report-value" id="dailyOperations">0</span>
+                                </div>
+                                <div class="report-item">
+                                    <span>Başarı Oranı</span>
+                                    <span class="report-value" id="successRate">0%</span>
+                                </div>
+                                <div class="report-item">
+                                    <span>Ortalama Süre</span>
+                                    <span class="report-value" id="avgTime">0 dk</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>Reyon Özeti</h3>
+                            <div class="report-content" id="reyonReport"></div>
+                        </div>
+
+                        <div class="report-card">
+                            <h3>İstatistikler</h3>
+                            <div class="report-content">
+                                <div class="report-item">
+                                    <span>Toplam Ürün</span>
+                                    <span class="report-value" id="reportTotalProducts">0</span>
+                                </div>
+                                <div class="report-item">
+                                    <span>Eksik Ürün</span>
+                                    <span class="report-value" id="reportMissing">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Tab -->
+                <section id="settings" class="tab-section">
+                    <div class="settings-card">
+                        <h3>Depo Ayarları</h3>
+                        <div class="settings-group">
+                            <label>Depo Adı</label>
+                            <input type="text" id="depotName" class="settings-input" value="Tuğlubey Depo" onchange="saveSettings()">
+                        </div>
+                        <div class="settings-group">
+                            <label>Reyon Sayısı</label>
+                            <input type="number" id="reyonCount" class="settings-input" value="4" min="1" max="10" onchange="saveSettings()">
+                        </div>
+                        <div class="settings-group">
+                            <label>Tema</label>
+                            <select id="themeSelect" class="settings-input" onchange="changeTheme()">
+                                <option value="light">Açık</option>
+                                <option value="dark">Koyu</option>
+                                <option value="auto">Otomatik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Veri İşlemleri</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="backupData()"><i class="fas fa-download"></i> Yedek Al</button>
+                            <button class="btn btn-secondary" onclick="restoreData()"><i class="fas fa-upload"></i> Geri Yükle</button>
+                            <button class="btn btn-danger" onclick="clearAllData()"><i class="fas fa-trash"></i> Tümünü Sil</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Yeni Sipariş Oluştur</h2>
+                <button class="btn-close" onclick="closeModal('orderModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Sipariş Adı</label>
+                    <input type="text" id="orderName" class="form-input" placeholder="örn: Sipariş #001">
+                </div>
+                <div class="form-group">
+                    <label>Ürünler (Satır satır ekle)</label>
+                    <textarea id="orderItems" class="form-input" rows="5" placeholder="Kod | Ürün Adı | Miktar | Reyon"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('orderModal')">İptal</button>
+                <button class="btn btn-primary" onclick="saveOrder()">Sipariş Oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ürün Ekle</h2>
+                <button class="btn-close" onclick="closeModal('productModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Ürün Kodu *</label>
+                    <input type="text" id="productCode" class="form-input" placeholder="PRD001">
+                </div>
+                <div class="form-group">
+                    <label>Ürün Adı *</label>
+                    <input type="text" id="productName" class="form-input" placeholder="Ürün Adı">
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <input type="text" id="productCategory" class="form-input" placeholder="Kategori">
+                </div>
+                <div class="form-group">
+                    <label>Birim Fiyatı</label>
+                    <input type="number" id="productPrice" class="form-input" placeholder="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Reyon</label>
+                    <select id="productReyon" class="form-input">
+                        <option value="1">Reyon 1</option>
+                        <option value="2">Reyon 2</option>
+                        <option value="3">Reyon 3</option>
+                        <option value="4">Reyon 4</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('productModal')">İptal</button>
+                <button class="btn btn-primary" onclick="saveProduct()">Ürün Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="importModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Excel'den İçe Aktar</h2>
+                <button class="btn-close" onclick="closeModal('importModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="file-upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Excel dosyasını sürükleyip bırakın veya tıklayın</p>
+                    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" style="display: none;">
+                    <button class="btn btn-secondary" onclick="document.getElementById('excelFile').click()">Dosya Seç</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notifications" id="notifications"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
